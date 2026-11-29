@@ -22,7 +22,7 @@ func versionFromBuildInfo(info *debug.BuildInfo, ok bool) string {
 	return "dev"
 }
 
-const usage = "usage: archmd [--dir path] <init|prompt|remove|check|build|split|template|notices|version|help> [options]\n"
+const usage = "usage: archmd [--dir path] <init|prompt|remove|check|build|split|common|template|notices|version|help> [options]\n"
 const agentExamples = "  archmd prompt | <agent> && archmd check\n" +
 	"  archmd prompt | claude -p && archmd check\n" +
 	"  archmd prompt | codex exec - && archmd check\n" +
@@ -32,6 +32,7 @@ const nextGuidance = "Next: ARCHITECTURE.md is a skeleton. Have your coding agen
 	"  (agent examples: claude -p / codex exec -). Check the agent's docs for the flags that let it write files.\n"
 
 const writeAgentsHelp = "  init --write-agents: 既存の AGENTS.md / CLAUDE.md にブロックを追記する。既にあれば何もしない\n"
+const commonHelp = "  common [--yes] <名前>...: 組み込み部品を指定順に common.md へ配置する。引数なしで部品名を一覧表示。--yes で置換確認を省略\n"
 
 func writeHelp(out io.Writer) error {
 	path, found, err := commonRulesLocation()
@@ -46,13 +47,17 @@ func writeHelp(out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	_, err = io.WriteString(out, "\nInit:\n"+writeAgentsHelp)
+	_, err = io.WriteString(out, "\nInit:\n"+writeAgentsHelp+"\nCommon:\n"+commonHelp)
 	return err
 }
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(args []string, out, errOut io.Writer) int {
+	return runWithInput(args, os.Stdin, out, errOut)
+}
+
+func runWithInput(args []string, in io.Reader, out, errOut io.Writer) int {
 	global := flag.NewFlagSet("archmd", flag.ContinueOnError)
 	global.SetOutput(errOut)
 	global.Usage = func() {}
@@ -74,7 +79,7 @@ func run(args []string, out, errOut io.Writer) int {
 	}
 	command := args[0]
 	switch command {
-	case "init", "prompt", "remove", "check", "build", "split", "template", "notices", "version", "help":
+	case "init", "prompt", "remove", "check", "build", "split", "common", "template", "notices", "version", "help":
 	default:
 		fmt.Fprint(errOut, usage)
 		return 2
@@ -93,6 +98,10 @@ func run(args []string, out, errOut io.Writer) int {
 		fs.BoolVar(&yes, "yes", false, "apply removal (default: dry-run)")
 		fs.BoolVar(&keepArchitecture, "keep-architecture-md", false, "keep ARCHITECTURE.md and remove its generated header")
 	}
+	if command == "common" {
+		fs.BoolVar(&yes, "yes", false, "置換確認を省略する")
+		fs.Usage = func() { fmt.Fprint(errOut, commonHelp) }
+	}
 	if command == "init" || command == "prompt" || command == "check" {
 		fs.IntVar(&maxLines, "max-lines", 0, "maximum total lines")
 	}
@@ -105,7 +114,7 @@ func run(args []string, out, errOut io.Writer) int {
 		}
 		return 2
 	}
-	invalid := fs.NArg() != 0
+	invalid := command != "common" && fs.NArg() != 0
 	fs.Visit(func(f *flag.Flag) {
 		if f.Name == "max-lines" && maxLines <= 0 || f.Name == "max-section-lines" && sectionLines <= 0 {
 			invalid = true
@@ -117,6 +126,8 @@ func run(args []string, out, errOut io.Writer) int {
 	}
 	var err error
 	switch command {
+	case "common":
+		err = writeCommon(commonParts, fs.Args(), yes, in, out, errOut)
 	case "init":
 		err = initProject(*dir, maxLines, writeAgents, out, errOut)
 	case "prompt":

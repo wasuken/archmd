@@ -14,6 +14,7 @@ SPDX-License-Identifier: Apache-2.0
 
 - ルート直下: 単一の `package main` に CLI と文書操作を実装。`*_test.go` は各機能とコマンドのテスト。
 - `embed/`: バイナリに埋め込む文書テンプレートとエージェント向け運用ルール。
+- `commonparts/`: `common` で共通設定に配置する組み込み部品（`ja.md`・`emacs.md`）。
 - `testdata/`: Markdown の入力例と出力比較用の golden ファイル。
 - `README.md`: 利用・検証・リリース手順。`LICENSE` と `NOTICE` はライセンスと出典表示。
 
@@ -25,6 +26,9 @@ flowchart LR
   CLI["main.go: CLI"] --> Commands["init / prompt / check / split / build / remove"]
   Templates["embed/・LICENSE・NOTICE"] --> Helpers["template.go・agents.go"]
   Rules["ユーザー設定: architecture-md/common.md"] --> Helpers
+  Parts["commonparts/"] --> Common["common.go: common"]
+  CLI --> Common
+  Common --> Rules
   Helpers --> Commands
   Parser["sections.go: マーカー・節の解析"] --> Commands
   Commands --> Files["対象ディレクトリ: ARCHITECTURE.md・AGENTS.md / CLAUDE.md・.architecture/"]
@@ -36,6 +40,7 @@ flowchart LR
 - `main.go`: コマンド・引数・終了コードを制御し、Go ビルド情報から版を取得する。
 - `sections.go`: 全12節の ID・見出し・ヒントと必須4節を定義し、コードフェンスを考慮してマーカーと H2 を解析する。文書形式の変更は生成・検証・分割に影響する。
 - `template.go`・`agents.go`: 埋め込み資源からテンプレート・骨組み・運用ブロックを生成する。共通ルールの読み込み、エージェント設定の選択、改行を保持する処理も担う。
+- `common.go`: `fs.FS` 経由で組み込み部品を検証・連結し、`agents.go` と同じ設定パスへ配置する。既存設定は確認後に置き換え、一時ファイルとリネームで書き込む。
 - `init.go`・`prompt.go`: 文書と運用ルールの初期配置、およびルール・検証診断を含む更新依頼文の出力。`prompt` 自体はファイルを変更せず、外部コマンドも呼ばない。
 - `check.go`: 必須 ID・重複・見出し・行数・運用ルールへの参照・版を診断し、分割構成では生成物とのバイト単位の一致も検証する。
 - `split.go`・`build.go`: 文書を対象側の `.architecture/` に節別に分割し、ファイル名順に結合する。`00-header.md` を持つ分割形式では元の改行・空行・末尾改行を保持する。

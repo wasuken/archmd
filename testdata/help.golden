@@ -1,4 +1,4 @@
-usage: archmd [--dir path] <init|prompt|remove|check|build|split|template|notices|version|help> [options]
+usage: archmd [--dir path] <init|prompt|remove|check|build|split|common|template|notices|version|help> [options]
 
 Configuration:
   common.md: {{path}}
@@ -13,3 +13,6 @@ Examples:
 
 Init:
   init --write-agents: 既存の AGENTS.md / CLAUDE.md にブロックを追記する。既にあれば何もしない
+
+Common:
+  common [--yes] <名前>...: 組み込み部品を指定順に common.md へ配置する。引数なしで部品名を一覧表示。--yes で置換確認を省略

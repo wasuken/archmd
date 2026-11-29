@@ -22,6 +22,16 @@ go build -o archmd .
 
 common.md には全プロジェクト共通のルール（例えばドキュメントの言語）を書きます。init が生成するブロックと prompt の出力に含まれます。`archmd help` の Configuration 節で実パスと存在状況（found / not found）を確認できます。init は毎回このパスの案内を標準エラーに出します。
 
+`archmd common [--yes] <名前>...` は、バイナリに組み込まれた部品を指定順に連結して、この common.md に配置します。部品間は空行1つ、末尾は改行1つです。設定パスは init と同じ `os.UserConfigDir()` で解決するため、Linux では `XDG_CONFIG_HOME` も反映します。既存ファイルがある場合は `common.md が既にあります。置き換えますか? [y/N]` と確認し、`y` / `Y` / `yes` の入力で置き換えます。既定と EOF は中止、`--yes` は確認を省略します。
+
+```sh
+archmd common                 # 部品名を1行ずつ表示: emacs、ja
+archmd common ja              # 日本語で書くルールを配置
+archmd common --yes ja emacs  # 日本語と Emacs 用 Markdown ルールを配置
+```
+
+名前は英小文字・数字・ハイフン・アンダースコアのみ使用でき、重複指定はエラーです。不正な名前や未登録の名前があれば、使える名前を表示し、ファイルを変更せず非0で終了します。全部品の検証・読み込み後に一時ファイルへ書き、リネームで配置します。部品のソースは `commonparts/<名前>.md` です。
+
 ## Examples
 
 `archmd init --write-agents` は既存の AGENTS.md（無ければ CLAUDE.md）にブロックを追記し、既にブロックがあれば何もしません。
