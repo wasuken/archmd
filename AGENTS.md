@@ -1,4 +1,4 @@
-<!-- archmd:start v0.3.8 -->
+<!-- archmd:start v0.3.9-0.20261129134236-20143a4d9675+dirty -->
 <!-- Section layout inspired by https://architecture.md/ -->
 <!--
 出典: ARCHITECTURE.md Template by timajwilliams (https://github.com/timajwilliams/architecture)。
@@ -19,5 +19,13 @@ SPDX-License-Identifier: Apache-2.0
 - The document should answer: if I need to change X, where do I look and what does it affect? Prefer durable structure over volatile implementation details.
 - If `archmd` is installed, run `archmd check` after editing and resolve every ERROR. Without it, keep every ID marker and keep the required sections: project-structure, high-level-diagram, core-components, project-identification.
 - If `.architecture/` exists (this requires `archmd`), ARCHITECTURE.md is generated: edit the files in `.architecture/` and then run `archmd build`; never edit ARCHITECTURE.md directly.
-ドキュメントとコメントは基本日本語で書く。ARCHITECTURE.md の見出し(H2)も日本語に翻訳してよい。ただし `<!-- arch:... -->` のIDマーカーは絶対に変更しない。
+回答・ドキュメント・コメントは日本語で書く。
+
+## Markdown の書き方(Emacs で読む前提)
+
+- HTML コメント(`<!-- ... -->`)の直後には、空行を1つ入れる。
+- コメントが連続している場合や、1つのコメントが複数行にわたる場合は、間に空行を入れず、続けて書いてよい。
+- コードブロックの開始行は、言語名の前にコロンを付ける。
+  - 良い例: `````:mermaid ``、`` ```:ts ``
+  - 悪い例: `` ```mermaid ``、`` ```ts ``
 <!-- archmd:end -->
