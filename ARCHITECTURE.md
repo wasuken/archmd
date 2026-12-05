@@ -24,7 +24,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## System map
 
-```:mermaid
+```mermaid
 flowchart TD
     CLI[main.go: 引数解析・コマンド振り分け]
     CLI --> Init[init.go / agents.go: 文書・運用ルール配置]
