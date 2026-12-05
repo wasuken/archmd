@@ -1,4 +1,4 @@
-<!-- archmd:start v0.3.9 -->
+<!-- archmd:start v0.3.10 -->
 <!-- Section layout inspired by https://architecture.md/ -->
 <!--
 出典: ARCHITECTURE.md Template by timajwilliams (https://github.com/timajwilliams/architecture)。
@@ -24,8 +24,4 @@ SPDX-License-Identifier: Apache-2.0
 ## Markdown の書き方(Emacs で読む前提)
 
 - HTML コメント(`<!-- ... -->`)の直後には、空行を1つ入れる。
-- コメントが連続している場合や、1つのコメントが複数行にわたる場合は、間に空行を入れず、続けて書いてよい。
-- コードブロックの開始行は、言語名の前にコロンを付ける。
-  - 良い例: `````:mermaid ``、`` ```:ts ``
-  - 悪い例: `` ```mermaid ``、`` ```ts ``
 <!-- archmd:end -->
