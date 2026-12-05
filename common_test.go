@@ -12,10 +12,7 @@ import (
 const wantJapanese = "回答・ドキュメント・コメントは日本語で書く。\n"
 const wantEmacs = "## Markdown の書き方(Emacs で読む前提)\n\n" +
 	"- HTML コメント(`<!-- ... -->`)の直後には、空行を1つ入れる。\n" +
-	"- コメントが連続している場合や、1つのコメントが複数行にわたる場合は、間に空行を入れず、続けて書いてよい。\n" +
-	"- コードブロックの開始行は、言語名の前にコロンを付ける。\n" +
-	"  - 良い例: `````:mermaid ``、`` ```:ts ``\n" +
-	"  - 悪い例: `` ```mermaid ``、`` ```ts ``\n"
+	"- コメントが連続している場合や、1つのコメントが複数行にわたる場合は、間に空行を入れず、続けて書いてよい。\n"
 
 func invokeCommon(input string, args ...string) (int, string, string) {
 	var out, errOut bytes.Buffer
